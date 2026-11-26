@@ -109,8 +109,22 @@ fn handle_char<B: Backend>(
     dragging: bool,
 ) -> anyhow::Result<ModeTransition> {
     let free = &config().free;
-    let pressed = Key::Char(ch);
-    let step = speed as i32;
+    // Modifiers on a movement key: Ctrl (arrives as the C0 code, 0x01 =
+    // Ctrl+A) steps by precise_speed; Shift (arrives uppercase) steps by half
+    // the current speed. Neither changes the speed itself.
+    let (base, step) = match ch as u32 {
+        code @ 0x01..=0x1A => (char::from(b'a' + code as u8 - 1), free.precise_speed.max(1)),
+        _ => {
+            let lower = ch.to_lowercase().next().unwrap_or(ch);
+            if lower != ch {
+                (lower, (speed / 2).max(1))
+            } else {
+                (ch, speed)
+            }
+        }
+    };
+    let pressed = Key::Char(base);
+    let step = step as i32;
 
     let (dx, dy) = if pressed == free.left {
         (-step, 0)

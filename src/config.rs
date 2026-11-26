@@ -335,6 +335,8 @@ impl KeyBindings {
     /// text get the character back.
     pub fn char_of(&self, event: &KeyEvent) -> Option<char> {
         let key = match event {
+            // Ctrl+letter control codes are free-mode modifiers, not text.
+            KeyEvent::Char(c) if c.is_control() => return None,
             KeyEvent::Char(c) => return Some(*c),
             KeyEvent::Normal => self.normal,
             KeyEvent::Bisect => self.bisect,
@@ -529,6 +531,8 @@ pub struct FreeConfig {
     pub slow_multiplier: f32,
     pub min_speed: u32,
     pub max_speed: u32,
+    /// Step in pixels for Ctrl + a movement key.
+    pub precise_speed: u32,
 }
 
 impl Default for FreeConfig {
@@ -545,6 +549,7 @@ impl Default for FreeConfig {
             slow_multiplier: 3.0,
             min_speed: 1,
             max_speed: 500,
+            precise_speed: 1,
         }
     }
 }

@@ -886,7 +886,10 @@ fn keycode_to_key(kc: u32, xkb_state: Option<&xkb::State>) -> Option<Key> {
     let state = xkb_state?;
     let utf32 = state.key_get_utf32(xkb::Keycode::new(kc + 8));
     let ch = char::from_u32(utf32)?;
-    if ch.is_control() {
+    // Ctrl+letter arrives as its C0 code (0x01 = Ctrl+A .. 0x1A = Ctrl+Z).
+    // Keep those for free mode's Ctrl precision step; no binding matches
+    // them, so other modes ignore them as before.
+    if ch.is_control() && !matches!(utf32, 0x01..=0x1A) {
         return None;
     }
     Some(Key::Char(ch))
