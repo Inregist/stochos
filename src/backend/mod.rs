@@ -115,6 +115,50 @@ pub trait Backend {
     fn reopen(&mut self) -> Result<()>;
 }
 
+/// Resolve the character for an XKB keycode. Bindings are Latin, so when the
+/// active layout yields a non-ASCII char (e.g. Thai), fall back to the first
+/// configured layout that yields ASCII at the same shift level, then to `us`.
+#[cfg(all(any(feature = "wayland", feature = "x11"), target_os = "linux"))]
+pub(crate) fn xkb_key_utf32(state: &xkbcommon::xkb::State, kc: xkbcommon::xkb::Keycode) -> u32 {
+    use xkbcommon::xkb;
+
+    let utf32 = state.key_get_utf32(kc);
+    if utf32 < 0x80 {
+        return utf32;
+    }
+    let level = state.key_get_level(kc, state.key_get_layout(kc));
+    let ascii = |keymap: &xkb::Keymap, layout: xkb::LayoutIndex| {
+        keymap
+            .key_get_syms_by_level(kc, layout, level)
+            .iter()
+            .map(|sym| xkb::keysym_to_utf32(*sym))
+            .find(|c| (0x20..0x7F).contains(c))
+    };
+    let keymap = state.get_keymap();
+    let fallback = (0..keymap.num_layouts_for_key(kc))
+        .find_map(|layout| ascii(&keymap, layout))
+        .or_else(|| {
+            thread_local! {
+                static US: Option<xkb::Keymap> = xkb::Keymap::new_from_names(
+                    &xkb::Context::new(xkb::CONTEXT_NO_FLAGS),
+                    "", "", "us", "", None,
+                    xkb::KEYMAP_COMPILE_NO_FLAGS,
+                );
+            }
+            US.with(|us| us.as_ref().and_then(|us| ascii(us, 0)))
+        });
+    match fallback {
+        // Mirror xkb's Ctrl transform so Ctrl+letter still arrives as C0.
+        Some(c @ (0x40..=0x5F | 0x61..=0x7A))
+            if state.mod_name_is_active(xkb::MOD_NAME_CTRL, xkb::STATE_MODS_EFFECTIVE) =>
+        {
+            c & 0x1F
+        }
+        Some(c) => c,
+        None => utf32,
+    }
+}
+
 #[cfg(all(feature = "wayland", target_os = "linux"))]
 pub mod wayland;
 
