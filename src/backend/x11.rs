@@ -499,19 +499,30 @@ impl Backend for X11Backend {
         self.conn.flush()?;
         self.conn.sync()?;
 
-        xtest::fake_input(
-            &self.conn,
-            MOTION_NOTIFY_EVENT,
-            0,
-            CURRENT_TIME,
-            self.root,
-            x2 as i16,
-            y2 as i16,
-            0,
-        )
-        .context("fake drag motion")?;
-        self.conn.flush()?;
-        self.conn.sync()?;
+        // Glide to the target in small timed steps. A single jump-and-release
+        // is fine for text selection, but drag-aware widgets (browser tab
+        // strips, file managers) need intermediate motion and time to react.
+        const STEPS: i32 = 20;
+        let (sx, sy) = (x1 as i32, y1 as i32);
+        let (dx, dy) = (x2 as i32 - sx, y2 as i32 - sy);
+        std::thread::sleep(Duration::from_millis(60));
+        for i in 1..=STEPS {
+            xtest::fake_input(
+                &self.conn,
+                MOTION_NOTIFY_EVENT,
+                0,
+                CURRENT_TIME,
+                self.root,
+                (sx + dx * i / STEPS) as i16,
+                (sy + dy * i / STEPS) as i16,
+                0,
+            )
+            .context("fake drag motion")?;
+            self.conn.flush()?;
+            self.conn.sync()?;
+            std::thread::sleep(Duration::from_millis(12));
+        }
+        std::thread::sleep(Duration::from_millis(80));
 
         xtest::fake_input(
             &self.conn,
