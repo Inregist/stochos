@@ -611,6 +611,8 @@ pub struct Config {
     pub hint_font_size: Option<u32>,
     pub sub_hint_font_size: Option<u32>,
     pub panel_font_size: Option<u32>,
+    /// Wheel ticks sent per scroll key press.
+    pub scroll_amount: u32,
 }
 
 impl Default for Config {
@@ -627,6 +629,7 @@ impl Default for Config {
             hint_font_size: None,
             sub_hint_font_size: None,
             panel_font_size: None,
+            scroll_amount: 1,
         }
     }
 }

@@ -255,8 +255,22 @@ impl X11Backend {
     }
 
     fn scroll(&mut self, button: u8) -> Result<()> {
+        let ticks = config().scroll_amount.max(1);
+        if self.composited {
+            // Let the wheel through to the window under the pointer while the
+            // overlay keeps the keyboard: no unmap, no regrab, no settle wait,
+            // and held arrow keys never leak to the app underneath.
+            let (x, y) = self.mouse_pos()?;
+            self.pass_through(x, y)?;
+            for _ in 0..ticks {
+                self.fake_button_click(button)?;
+            }
+            return Ok(());
+        }
         self.teardown()?;
-        self.fake_button_click(button)?;
+        for _ in 0..ticks {
+            self.fake_button_click(button)?;
+        }
         // Give the underlying app time to process the scroll and redraw
         // before we recapture the background.
         std::thread::sleep(std::time::Duration::from_millis(50));
@@ -327,6 +341,28 @@ impl X11Backend {
         std::thread::sleep(ACTION_SETTLE);
         self.remap()?;
         Ok(())
+    }
+
+    /// Composited only: empty the overlay's input shape so pointer events
+    /// reach the app at (x, y) while the overlay keeps the keyboard.
+    fn pass_through(&mut self, x: u32, y: u32) -> Result<()> {
+        self.conn
+            .shape_rectangles(
+                shape::SO::SET,
+                shape::SK::INPUT,
+                ClipOrdering::UNSORTED,
+                self.window,
+                0,
+                0,
+                &[],
+            )
+            .context("clear input shape")?;
+        // X rechecks which window is under the pointer when it moves, not when
+        // the input shape changes, so go by way of the pixel next to the
+        // target in case the pointer is already on it.
+        let detour_x = if x > 0 { x - 1 } else { x + 1 };
+        self.warp_and_sync(detour_x, y)?;
+        self.warp_and_sync(x, y)
     }
 }
 
@@ -428,23 +464,7 @@ impl Backend for X11Backend {
             self.warp_and_sync(x, y)?;
             return self.reopen_after_action();
         }
-        self.conn
-            .shape_rectangles(
-                shape::SO::SET,
-                shape::SK::INPUT,
-                ClipOrdering::UNSORTED,
-                self.window,
-                0,
-                0,
-                &[],
-            )
-            .context("clear input shape")?;
-        // X rechecks which window is under the pointer when it moves, not when
-        // the input shape changes, so go by way of the pixel next to the
-        // target in case the pointer is already on it.
-        let detour_x = if x > 0 { x - 1 } else { x + 1 };
-        self.warp_and_sync(detour_x, y)?;
-        self.warp_and_sync(x, y)
+        self.pass_through(x, y)
     }
 
     fn click(&mut self, x: u32, y: u32) -> Result<()> {
