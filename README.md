@@ -197,7 +197,7 @@ panel_font_size = 2  # Optional override for macro/search popup panels; defaults
 
 [grid]
 hints = ["a", "s", "d", "f", "j", "k", "l", ";", "g", "h", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p"]
-sub_hints = ["a", "s", "d", "f", "j", "k", "l", ";", "g", "h", "q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "z", "x", "c", "v", "b"]
+sub_hints = ["q", "w", "e", "r", "t", "a", "s", "d", "f", "g", "z", "x", "c", "v", "b"]
 sub_cols = 5
 target_cell_size = 90  # Enable dynamic grid by setting this value
 
@@ -288,7 +288,7 @@ max_speed = 500
 ### Grid
 
 - `hints` sets the characters for the main grid. Grid size is `len(hints) x len(hints)` (default 20x20 = 400 cells).
-- `sub_hints` sets the characters for the sub-grid. Sub-grid size is `sub_cols x (len(sub_hints) / sub_cols)` (default 5x5 = 25 cells).
+- `sub_hints` sets the characters for the sub-grid. Sub-grid size is `sub_cols x (len(sub_hints) / sub_cols)` (default 5x3 = 15 cells, laid out like the left-hand `qwert`/`asdfg`/`zxcvb` keys).
 - `sub_cols` sets how many columns the sub-grid has.
 
 ### Bisect

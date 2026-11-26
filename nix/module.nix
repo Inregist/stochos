@@ -20,7 +20,7 @@ in {
       example = {
         grid = {
           hints = ["a" "s" "d" "f" "j" "k" "l" ";" "g" "h" "q" "w" "e" "r" "t" "y" "u" "i" "o" "p"];
-          sub_hints = ["a" "s" "d" "f" "j" "k" "l" ";" "g" "h" "q" "w" "e" "r" "t" "y" "u" "i" "o" "p" "z" "x" "c" "v" "b"];
+          sub_hints = ["q" "w" "e" "r" "t" "a" "s" "d" "f" "g" "z" "x" "c" "v" "b"];
           sub_cols = 5;
         };
 

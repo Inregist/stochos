@@ -206,9 +206,9 @@ impl Default for GridConfig {
                 'a', 's', 'd', 'f', 'j', 'k', 'l', ';', 'g', 'h', 'q', 'w', 'e', 'r', 't', 'y',
                 'u', 'i', 'o', 'p',
             ],
+            // Mirrors the left-hand keyboard block so each key sits where its cell does.
             sub_hints: vec![
-                'a', 's', 'd', 'f', 'j', 'k', 'l', ';', 'g', 'h', 'q', 'w', 'e', 'r', 't', 'y',
-                'u', 'i', 'o', 'p', 'z', 'x', 'c', 'v', 'b',
+                'q', 'w', 'e', 'r', 't', 'a', 's', 'd', 'f', 'g', 'z', 'x', 'c', 'v', 'b',
             ],
             sub_cols: 5,
             target_cell_size: None,
