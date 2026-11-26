@@ -107,6 +107,7 @@ pub(super) fn handle_key<B: Backend>(
             x: cx,
             y: cy,
             speed: config().free.base_speed.max(1),
+            dragging: false,
         })),
         KeyEvent::Hint => Ok(super::hint::enter(backend, width, height)),
         _ => Ok(ModeTransition::Stay),

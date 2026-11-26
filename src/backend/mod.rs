@@ -82,6 +82,17 @@ pub trait Backend {
     /// Tear down the overlay, drag from (x1,y1) to (x2,y2), then return.
     fn drag_select(&mut self, x1: u32, y1: u32, x2: u32, y2: u32) -> Result<()>;
 
+    /// Press and hold the left button at (x, y), keeping the overlay and the
+    /// keyboard so later pointer moves drag live. Ended by [`Self::release_hold`].
+    fn press_hold(&mut self, _x: u32, _y: u32) -> Result<()> {
+        anyhow::bail!("live drag is not implemented for this backend")
+    }
+
+    /// Release the left button pressed by [`Self::press_hold`].
+    fn release_hold(&mut self) -> Result<()> {
+        Ok(())
+    }
+
     /// Scroll the mouse wheel up.
     fn scroll_up(&mut self) -> Result<()>;
 

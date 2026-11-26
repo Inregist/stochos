@@ -60,6 +60,8 @@ pub struct X11Backend {
     /// idle, so a compositor that started tracking damage on this window only
     /// after our first paint still ends up with the right contents.
     settle_repaint: bool,
+    /// Left button held down by `press_hold`; released on teardown at the latest.
+    held: bool,
 }
 
 impl X11Backend {
@@ -169,6 +171,7 @@ impl X11Backend {
             },
             background,
             settle_repaint: true,
+            held: false,
         })
     }
 
@@ -198,6 +201,7 @@ impl X11Backend {
     }
 
     fn teardown(&mut self) -> Result<()> {
+        self.release_hold()?;
         if self.mapped {
             self.conn
                 .ungrab_keyboard(CURRENT_TIME)
@@ -479,6 +483,55 @@ impl Backend for X11Backend {
         self.teardown()?;
         self.warp_and_sync(x, y)?;
         self.fake_button_click(BTN_MIDDLE)
+    }
+
+    /// Composited only: like `hover`, empty the overlay's input shape so the
+    /// pointer, and the app's implicit grab after the press, go to the window
+    /// underneath while the overlay keeps the keyboard.
+    fn press_hold(&mut self, x: u32, y: u32) -> Result<()> {
+        if !self.composited {
+            anyhow::bail!("live drag needs a compositor");
+        }
+        if self.held {
+            return Ok(());
+        }
+        self.hover(x, y)?;
+        xtest::fake_input(
+            &self.conn,
+            BUTTON_PRESS_EVENT,
+            BTN_LEFT,
+            CURRENT_TIME,
+            self.root,
+            0,
+            0,
+            0,
+        )
+        .context("fake hold press")?;
+        self.conn.flush()?;
+        self.conn.sync()?;
+        self.held = true;
+        Ok(())
+    }
+
+    fn release_hold(&mut self) -> Result<()> {
+        if !self.held {
+            return Ok(());
+        }
+        self.held = false;
+        xtest::fake_input(
+            &self.conn,
+            BUTTON_RELEASE_EVENT,
+            BTN_LEFT,
+            CURRENT_TIME,
+            self.root,
+            0,
+            0,
+            0,
+        )
+        .context("fake hold release")?;
+        self.conn.flush()?;
+        self.conn.sync()?;
+        Ok(())
     }
 
     fn drag_select(&mut self, x1: u32, y1: u32, x2: u32, y2: u32) -> Result<()> {

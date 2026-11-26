@@ -100,6 +100,8 @@ pub enum Mode {
         x: u32,
         y: u32,
         speed: u32,
+        /// Left button held by `/` until `/` again, Space, Enter, Backspace or Escape.
+        dragging: bool,
     },
     Hint {
         elements: std::rc::Rc<[crate::hint::HintElement]>,
@@ -184,9 +186,12 @@ impl Mode {
             Mode::MacroSearch { query, selected } => {
                 macro_search::handle_key(width, height, key, backend, query, *selected, macro_store)
             }
-            Mode::Free { x, y, speed } => {
-                free::handle_key(width, height, key, backend, *x, *y, *speed)
-            }
+            Mode::Free {
+                x,
+                y,
+                speed,
+                dragging,
+            } => free::handle_key(width, height, key, backend, *x, *y, *speed, *dragging),
             Mode::Hint {
                 elements,
                 typed,
@@ -243,7 +248,7 @@ impl Mode {
                 *selected,
                 macro_store,
             ),
-            Mode::Free { x, y, speed } => {
+            Mode::Free { x, y, speed, .. } => {
                 free::draw(backend, pixels, width, height, *x, *y, *speed)
             }
             Mode::Hint {

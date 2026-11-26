@@ -5,6 +5,7 @@ use crate::{
     render::render_free,
 };
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn handle_key<B: Backend>(
     width: u32,
     height: u32,
@@ -13,7 +14,27 @@ pub(super) fn handle_key<B: Backend>(
     x: u32,
     y: u32,
     speed: u32,
+    dragging: bool,
 ) -> anyhow::Result<ModeTransition> {
+    if dragging {
+        return match key {
+            KeyEvent::Close | KeyEvent::Click | KeyEvent::DoubleClick => {
+                backend.release_hold()?;
+                Ok(ModeTransition::Exit)
+            }
+            KeyEvent::Undo | KeyEvent::Char('/') => {
+                backend.release_hold()?;
+                Ok(ModeTransition::Replace(Mode::Free {
+                    x,
+                    y,
+                    speed,
+                    dragging: false,
+                }))
+            }
+            KeyEvent::Char(ch) => handle_char(width, height, *ch, backend, x, y, speed, true),
+            _ => Ok(ModeTransition::Stay),
+        };
+    }
     match key {
         KeyEvent::Close => Ok(ModeTransition::Exit),
         KeyEvent::Undo => Ok(ModeTransition::Back),
@@ -62,11 +83,21 @@ pub(super) fn handle_key<B: Backend>(
             Ok(ModeTransition::Redraw)
         }
         KeyEvent::Hint => Ok(super::hint::enter(backend, width, height)),
-        KeyEvent::Char(ch) => handle_char(width, height, *ch, backend, x, y, speed),
+        KeyEvent::Char('/') => {
+            backend.press_hold(x, y)?;
+            Ok(ModeTransition::Replace(Mode::Free {
+                x,
+                y,
+                speed,
+                dragging: true,
+            }))
+        }
+        KeyEvent::Char(ch) => handle_char(width, height, *ch, backend, x, y, speed, false),
         _ => Ok(ModeTransition::Stay),
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn handle_char<B: Backend>(
     width: u32,
     height: u32,
@@ -75,6 +106,7 @@ fn handle_char<B: Backend>(
     x: u32,
     y: u32,
     speed: u32,
+    dragging: bool,
 ) -> anyhow::Result<ModeTransition> {
     let free = &config().free;
     let pressed = Key::Char(ch);
@@ -102,6 +134,7 @@ fn handle_char<B: Backend>(
             x: new_x,
             y: new_y,
             speed,
+            dragging,
         }));
     }
 
@@ -111,6 +144,7 @@ fn handle_char<B: Backend>(
             x,
             y,
             speed: new_speed,
+            dragging,
         }));
     }
 
@@ -125,6 +159,7 @@ fn handle_char<B: Backend>(
             x,
             y,
             speed: new_speed,
+            dragging,
         }));
     }
 

@@ -56,12 +56,14 @@ pub fn run<B: Backend>(
                 x,
                 y,
                 speed: config().free.base_speed.max(1),
+                dragging: false,
             }
         }
         InitialMode::FreeCenter => Mode::Free {
             x: w / 2,
             y: h / 2,
             speed: config().free.base_speed.max(1),
+            dragging: false,
         },
     };
 
