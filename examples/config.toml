@@ -1,0 +1,159 @@
+font_size = 2
+scroll_amount = 1
+hint_font_size = 2
+sub_hint_font_size = 3
+panel_font_size = 2
+
+[grid]
+hints = [
+    "a",
+    "s",
+    "d",
+    "f",
+    "j",
+    "k",
+    "l",
+    ";",
+    "g",
+    "h",
+    "q",
+    "w",
+    "e",
+    "r",
+    "t",
+    "y",
+    "u",
+    "i",
+    "o",
+    "p",
+]
+sub_hints = [
+    "a",
+    "s",
+    "d",
+    "f",
+    "j",
+    "k",
+    "l",
+    ";",
+    "g",
+    "h",
+    "q",
+    "w",
+    "e",
+    "r",
+    "t",
+    "y",
+    "u",
+    "i",
+    "o",
+    "p",
+    "z",
+    "x",
+    "c",
+    "v",
+    "b",
+]
+sub_cols = 5
+
+[bisect]
+hints = [
+    "a",
+    "s",
+    "d",
+    "f",
+]
+rows = 2
+cols = 2
+min_cell_size = 16
+
+[keys]
+normal = "n"
+bisect = "b"
+hint = "c"
+free_mode = "v"
+click = "space"
+click_stay = "."
+double_click = "enter"
+triple_click = "m"
+close = "escape"
+undo = "backspace"
+macro_menu = "tab"
+macro_record = "`"
+right_click = "delete"
+middle_click = '\'
+hover = ","
+scroll_up = "up"
+scroll_down = "down"
+scroll_left = "left"
+scroll_right = "right"
+
+[colors]
+cell_normal = "#00000018"
+cell_drag = "#40004088"
+cell_highlight = "#14301455"
+text_first = "#FFDC00FF"
+text_second = "#50BEFFFF"
+text_highlight = "#50FF50FF"
+text_dim = "#666666AA"
+sub_cell_normal = "#00103044"
+sub_bg = "#00103033"
+panel_bg = "#000C18EE"
+text_white = "#FFFFFFFF"
+text_grey = "#888888FF"
+selected_bg = "#205030FF"
+rec_bg = "#CC0000FF"
+border = "#FFA500FF"
+border_dragging = "#FF00FFFF"
+crosshair = "#FFA500FF"
+hint_chip_bg = "#1E1E2EEE"
+hint_text = "#FFCC00FF"
+hint_text_typed = "#50FF50FF"
+hint_dim = "#66666688"
+
+[macros]
+playback_speed = 1.0
+
+[free]
+left = "a"
+down = "s"
+up = "w"
+right = "d"
+fast = "="
+slow = "-"
+base_speed = 60
+fast_multiplier = 1.5
+slow_multiplier = 1.5
+min_speed = 1
+max_speed = 500
+precise_speed = 2
+
+[hint]
+detector = "auto"
+alphabet = [
+    "a",
+    "s",
+    "d",
+    "f",
+    "j",
+    "k",
+    "l",
+    ";",
+    "g",
+    "h",
+    "q",
+    "w",
+    "e",
+    "r",
+    "t",
+    "y",
+    "u",
+    "i",
+    "o",
+    "p",
+]
+max_label_len = 3
+auto_click = false
+downscale_longest = 1280
+edge_low_threshold = 50
+edge_high_threshold = 150

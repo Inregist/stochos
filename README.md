@@ -187,6 +187,8 @@ Config file location: `~/.config/stochos/config.toml` (respects `XDG_CONFIG_HOME
 
 All fields are optional. Missing fields use defaults.
 
+A tuned sample lives in [`examples/config.toml`](examples/config.toml) (WASD free mode, 60 px base speed, faint grid colors). Copy it to start: `cp examples/config.toml ~/.config/stochos/config.toml`.
+
 ```toml
 font_size = 2  # Glyph scale multiplier for the 8x8 bitmap font: 1=8px, 2=16px, 3=24px
 hint_font_size = 1  # Optional override for element hint labels; defaults to 1 for dense target screens
